@@ -387,17 +387,22 @@ export function BoardMatrix() {
     const currentEpoch = board.epoch
     if (currentEpoch !== prevEpochRef.current) {
       prevEpochRef.current = currentEpoch
-      // Clear queue and timer
-      queueRef.current = []
+      // Clear queue and timer — but preserve Plan B items since it causes epoch bumps mid-run
+      queueRef.current = queueRef.current.filter((item) => item.agentId === 'plan_b')
       window.clearTimeout(timerRef.current)
       timerRef.current = undefined
       isProcessingRef.current = false
       // Clear active bulbs (alarm/in_progress) but KEEP doneOn —
       // Done lights stay on so Options/Criteria/Result remain lit during Plan B
+      // Also keep Plan B's active bulb if it's currently running
       setBulbs((prev) => {
         const next: Record<string, BulbState> = {}
         for (const id of BOARD_AGENTS) {
-          next[id] = { activeBulb: null, doneOn: prev[id]?.doneOn ?? false }
+          if (id === 'plan_b') {
+            next[id] = prev[id] ?? { activeBulb: null, doneOn: false }
+          } else {
+            next[id] = { activeBulb: null, doneOn: prev[id]?.doneOn ?? false }
+          }
         }
         return next as Record<AgentId, BulbState>
       })
@@ -419,6 +424,10 @@ export function BoardMatrix() {
       planBSpokeRef.current = false
       setBoltEffects({ optionsToAnd: false, criteriaToAnd: false, andToResult: false })
       circuitCallbackRef.current = null
+      // Resume processing if Plan B items remain in queue
+      if (queueRef.current.length > 0 && !isProcessingRef.current) {
+        processQueue()
+      }
     }
   }, [board?.epoch])
 
