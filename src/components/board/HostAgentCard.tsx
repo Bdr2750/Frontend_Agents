@@ -18,12 +18,15 @@ import { motion, AnimatePresence } from 'framer-motion'
 export function HostAgentCard() {
     const board = useBoardStore((s) => s.board)
 
-    // Find the host's latest translate_need task to determine status
-    const hostTask = board
-        ? [...board.tasks].reverse().find(
+    // Find all non-cancelled translate_need tasks
+    const translateTasks = board
+        ? board.tasks.filter(
             (t) => t.type === 'translate_need' && t.status !== 'cancelled',
         )
-        : null
+        : []
+
+    const hostTask = translateTasks.length > 0 ? translateTasks[translateTasks.length - 1] : null
+    const isFirstTranslateTask = translateTasks.length === 1
 
     const status = hostTask?.status ?? null
     const isWorking = status === 'in_progress' || status === 'needed'
@@ -34,9 +37,10 @@ export function HostAgentCard() {
     const [speechBubbleText, setSpeechBubbleText] = useState<string | null>(null)
     const spokenTaskIdRef = useRef<string | null>(null)
 
-    // When a translate_need task completes, run the two-phase speech
+    // When the FIRST translate_need task completes, run the two-phase speech
     useEffect(() => {
         if (!hostTask || hostTask.status !== 'done') return
+        if (!isFirstTranslateTask) return // only speak on the very first question
         if (spokenTaskIdRef.current === hostTask.id) return // already spoken for this task
         spokenTaskIdRef.current = hostTask.id
 
