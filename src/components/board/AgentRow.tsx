@@ -228,7 +228,7 @@ export function AgentRow({ agentId, activeBulb, doneOn, isSpeaking }: AgentRowPr
     return activeBulb === col
   }
 
-  const isAwake = activeBulb === 'in_progress' || !!isSpeaking
+  const isAwake = activeBulb === 'in_progress' || !!isSpeaking || doneOn
 
   return (
     <div className="contents">
