@@ -15,7 +15,7 @@ export function ScenarioButtons() {
   const trigger = async (endpoint: string) => {
     setLoading(true)
     try {
-      await fetch(endpoint, { method: 'POST' })
+      await fetch(`https://backend-agent-2tob.onrender.com${endpoint}`, { method: 'POST' })
     } catch (e) {
       console.error('Failed to trigger scenario:', e)
     }

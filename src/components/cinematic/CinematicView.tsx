@@ -96,7 +96,7 @@ function DemoCinematicTrigger() {
     if (persona === 'businessman') message = "I need to get to Indianapolis for this meeting from Chicago"
 
     try {
-      await fetch('/api/chat', {
+      await fetch('https://backend-agent-2tob.onrender.com/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message }),

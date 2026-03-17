@@ -11,8 +11,7 @@ export function useWebSocket() {
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const wsUrl = `${protocol}//${window.location.host}/ws`
+    const wsUrl = 'wss://backend-agent-2tob.onrender.com/ws'
     const ws = new WebSocket(wsUrl)
     wsRef.current = ws
 
@@ -20,7 +19,7 @@ export function useWebSocket() {
       setConnected(true)
       // Reset everything on fresh connection (page refresh)
       reset()
-      fetch('/api/board/reset', { method: 'POST' }).catch(() => {})
+      fetch('https://backend-agent-2tob.onrender.com/api/board/reset', { method: 'POST' }).catch(() => {})
     }
 
     ws.onclose = () => {
